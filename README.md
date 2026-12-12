@@ -1,66 +1,59 @@
-# CBK Macroeconomic Intelligence Dashboard (view-only edition)
+# CBK Macroeconomic Intelligence Dashboard
 
-Animated trendlines, maps and presidency comparisons built from the CBK Master Economic Datasheet. Lines, bars and areas draw
-themselves through time, with the president in office riding the tip of each line.
+An interactive, animated view of Kenya's macroeconomic indicators, built from the CBK Master Economic Datasheet. Lines, bars and areas draw
+themselves through time, with the president in office shown at the tip of every line.
 
-**Views:** Executive Overview, Monetary Policy & Banking, External Sector & Trade, Public Debt & Markets, Trendline Explorer (any 1 to 4 of
-about 175 indicators), Presidency Compare. One shared clock, time-horizon filters, dark mode.
+**Live dashboard:** https://jmarindi.github.io/cbk-dashboard/
 
-## How the data is protected
+## What you can explore
 
-| Layer | What it does |
+| View | What it shows |
 |---|---|
-| Public GitHub repo | Code and the page only. No workbook, no CSV, no indicator values. `private/` and `drive_upload/` are git-ignored. |
-| Private Google Drive folder | Holds one file, `cbk_series.json`. Never shared. |
-| Apps Script web app (`apps_script/Code.gs`) | Runs as you, reads that file, and returns only the series a view asks for (max 40 per call, global request ceiling). No listing, no whole-file download. |
-| The dashboard | Fetches the 11 to 26 series each tab needs, when you open it. No Export menu, no CSV, no data table, no PNG download. |
+| Executive Overview | Policy stance, inflation, the shilling and reserves on one screen |
+| Monetary Policy & Banking | Yield-curve evolution, the interest-rate cap regime and its aftermath, money supply composition |
+| External Sector & Trade | Remittances by corridor, reserves adequacy, exports, import origins and the shilling against EAC currencies |
+| Public Debt & Markets | Debt stock by instrument, equity markets and quarterly GDP growth |
+| Trendline Explorer | Pick any 1 to 4 of about 175 indicators and view them overlaid, indexed to 100, or in separate panels |
+| Presidency Compare | One indicator, each presidency lined up from its first reading, with per-term averages |
 
-**What this cannot do.** Anything a browser draws can be copied by a determined person (network tab, screenshots). This design keeps the
-source files private, removes every export path, and removes the one-click "everything" file; it does not make drawn values un-copyable.
-For that, put the dashboard behind a sign-in.
+**Features**
+- Play, pause, replay and skip, with 0.5x to 4x speed and a draggable timeline
+- Time horizon filters: core window, all data, by president, or custom years
+- Per-term averages, and the change in each average against the previous leader
+- Policy milestones you can switch on and off
+- Hover for a synchronised crosshair across charts
+- Light and dark themes
 
-## Layout
-- `build.py` reads `private/CBK_Master_Economic_Datasheet.xlsx` and writes `docs/` (public) and `drive_upload/cbk_series.json` (private).
-- `docs/config.js` holds your Apps Script URL (`CBK_API`) and optional Google Analytics 4 ID (`CBK_GA`). Rebuilds keep your values.
-- `src/` page sources, `cbk_dash/` ETL, catalogue and layout specs, `apps_script/Code.gs` the data service, `tests/`.
+## About the data
 
-## Set up (once)
-1. Create a **private** Drive folder, upload `cbk_series.json` into it, copy the folder ID from its URL.
-2. script.google.com > New project > paste `apps_script/Code.gs`, set `FOLDER_ID`. Deploy > New deployment > Web app > Execute as **Me**, access **Anyone**. Copy the `/exec` URL.
-3. Put the URL in `docs/config.js` (`CBK_API`). Optionally add your GA4 Measurement ID (`CBK_GA`).
-4. Push to a **new** GitHub repo, then Settings > Pages > Source: GitHub Actions.
+**Source:** CBK Master Economic Datasheet (Monthly Economic Indicators, NSE, KNBS and CBK bulletins). The footer shows the latest month available.
 
-## Update the data
-Put the new workbook in `private/`, run `python build.py`, replace `cbk_series.json` in the same Drive folder (same name). Changes show
-within an hour (the service caches for 3600 seconds), or raise `CACHE_VERSION` in `Code.gs` and redeploy a new version. Push `docs/` if the layout changed.
+Coverage differs by series: inflation from 2005, interest rates, exchange rates, banking and NSE from 2017, remittances from 2004, imports and
+exports from 1998, public debt from 1999, GDP from 2010 and mobile money from 2007.
 
-## Analytics (optional)
-Set `CBK_GA` to a GA4 Measurement ID. Visitors see a short notice; Google Analytics loads only if they accept. Events sent: `tab_view`,
-`range_change`, `explorer_select`, `compare_indicator`, `theme_change`, `data_error`. Register the event parameters as custom
-dimensions in GA4 to report on them. Leave `CBK_GA` empty to turn analytics off.
+**Corrections applied** (also noted in the dashboard footer):
+- The June 2026 interest-rate row was shifted by one column in the source; it was re-aligned, and the 364-day T-bill left blank for that month.
+- Remittances for January 2008 and December 2010 have no regional split in the source and are shown as "unallocated".
+- Government revenue and expenditure are published as fiscal-year-to-date totals; these were converted to monthly flows.
 
-## Run locally
-```
-pip install -r requirements.txt
-python build.py
-python -m http.server -d docs 8000
-python -m pytest -q tests      # data tests skip if private/ has no workbook
-```
+**Worth knowing**
+- Direct imports for January 2002 look unusually high against neighbouring months and have not been adjusted.
+- "Others" in the imports data is not itemised, so countries such as China do not appear on the imports map.
+- Presidential terms are shown for context only. A month is assigned to whoever held office on its 15th. Macroeconomic outcomes reflect global
+  conditions, policy mix and many other factors, not a single office-holder.
 
-## Customise
-- Add or change a card: `cbk_dash/specs.py`. New indicator: `etl.py` and `catalog.py`.
-- If `app.js` ever reads a series by name (like `SER.tb91`), declare it in `build.py` (`KIND_NEEDS` / `STATUS_NEEDS`); a test checks this.
-- Portraits: `assets/portraits_src/` (crop boxes in `catalog.py`). Developer photo: `assets/developer/`.
+This is a view-only dashboard; the underlying datasheet is not published here.
 
-## Warning: old repo history
-If an earlier version that contained the workbook was ever pushed, it is still in git history and on the old Pages site. Use a brand-new
-repository (or rewrite history) and delete the old one.
+## Privacy
 
-## Data notes
-- Coverage differs by series (inflation 2005+, rates/FX/banking/NSE 2017+, remittances 2004+, imports/exports 1998+, debt 1999+, GDP 2010+, mobile money 2007+).
-- Corrected in the build (logged in the footer): Interest Rates Jun 2026 row shifted one column; Remittances Jan 2008 and Dec 2010 have no regional split.
-- Not corrected, worth a look: Direct imports Jan 2002 (KSh 33.6 bn total vs about 14 to 16 bn neighbours). "Others" in the imports sheet is not itemised.
-- Presidential terms are shown for context only; a month belongs to whoever held office on its 15th. Outcomes depend on many factors beyond the office-holder.
+The dashboard may use Google Analytics to count visits (approximate location, device and pages used). It only loads after you accept the notice
+shown on the site, and you can change your choice from the link in the footer. No names or email addresses are collected.
 
-## Licences
-Plotly.js (MIT) is vendored in `vendor/`. Inter is loaded from Google Fonts. Portraits are the images supplied for this project; confirm you have the right to publish them.
+## Credits and licences
+
+- Charts and maps use [Plotly.js](https://plotly.com/javascript/) (MIT licence).
+- Typeface: Inter (SIL Open Font License).
+
+## Developer
+
+Developed by **Joseph Marindi** · [LinkedIn](https://www.linkedin.com/in/joseph-marindi-a6b79825/)
