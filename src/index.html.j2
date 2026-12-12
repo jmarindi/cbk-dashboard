@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CBK Macroeconomic Intelligence Dashboard</title>
+<script>try{var t=localStorage.getItem("cbk-theme");if(!t)t=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";document.documentElement.dataset.theme=t}catch(e){document.documentElement.dataset.theme="light"}</script>
+<meta name="description" content="Animated, interactive macroeconomic trendlines from the CBK Master Economic Datasheet, with the president in office riding every line.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="brand">
+    <div class="logo">CBK</div>
+    <div>
+      <div class="b1">Central Bank of Kenya</div>
+      <div class="b2">Financial Markets &amp; Research Statistics · Macroeconomic Intelligence Dashboard</div>
+    </div>
+  </div>
+  <div class="top-right">
+    <div class="rangebox" aria-label="Time horizon">
+      <span class="lbl">Time horizon</span>
+      <div class="chips" id="rangeChips"></div>
+      <div class="custom" id="customRange">
+        <select id="yFrom" aria-label="From year"></select><span>→</span><select id="yTo" aria-label="To year"></select>
+      </div>
+    </div>
+    <label class="switch" title="Show or hide policy milestones and event markers">
+      <input type="checkbox" id="evToggle" checked><span class="knob"></span><span class="txt">Policy milestones</span>
+    </label>
+    <button class="themebtn" id="themeBtn" aria-label="Toggle dark mode" title="Toggle dark / light mode">◐ Theme</button>
+  </div>
+</header>
+<div class="accent" aria-hidden="true"></div>
+
+<nav class="tabs" id="tabs" role="tablist" aria-label="Dashboard views"></nav>
+
+<section class="transport" id="transport" aria-label="Playback">
+  <div class="tp-btns">
+    <button class="round" id="btnPlay" aria-label="Play or pause" title="Play / pause (Space)">▶</button>
+    <button class="round sm" id="btnReplay" aria-label="Replay from start" title="Replay from start">⟲</button>
+    <button class="round sm" id="btnEnd" aria-label="Skip to end" title="Skip to end">⏭</button>
+    <button class="pill" id="btnSpeed" title="Playback speed">1×</button>
+  </div>
+  <div class="prez" id="prez" aria-live="polite">
+    <div class="prez-img"><img id="prezImg" alt=""></div>
+    <div class="prez-txt">
+      <div class="lbl">President in office</div>
+      <div class="nm" id="prezName">—</div>
+      <div class="tm" id="prezTerm"></div>
+    </div>
+  </div>
+  <div class="clockdate" id="clockDate">—</div>
+  <div class="timeline" id="timeline" role="slider" aria-label="Timeline" tabindex="0">
+    <div class="tl-eras" id="tlEras"></div>
+    <div class="tl-axis" id="tlAxis"></div>
+    <div class="tl-head" id="tlHead"><span></span></div>
+  </div>
+</section>
+
+<div id="status" class="status" role="status" aria-live="polite" hidden></div>
+<main id="view" tabindex="-1"></main>
+
+<footer class="foot">
+  <div><b>Source:</b> CBK Master Economic Datasheet (Monthly Economic Indicators, NSE, KNBS &amp; CBK bulletins). Data through <span id="dataThrough">—</span>.
+  Dashboard built <span>{{ built }}</span>.</div>
+  <div class="foot2">Presidential terms are shown for context only — macroeconomic outcomes reflect global conditions, policy mix and many other factors, not a single office-holder.
+  <span id="dataNotes"></span> <a href="#" id="privacy-link" hidden>Privacy and analytics</a></div>
+  <div class="dev">
+    <span class="devav" aria-hidden="true">JM<img src="assets/developer.jpg" alt="Joseph Marindi" onerror="this.remove()"></span>
+    <div class="who"><small>Developed by</small><b>Joseph Marindi</b>
+      <a class="in" href="https://www.linkedin.com/in/joseph-marindi-a6b79825/" target="_blank" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.45 20.45h-3.56v-5.57c0-1.33-.03-3.04-1.85-3.04-1.86 0-2.14 1.45-2.14 2.94v5.67H9.34V9h3.42v1.56h.05c.48-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28zM5.34 7.43a2.06 2.06 0 1 1 0-4.13 2.06 2.06 0 0 1 0 4.13zM7.12 20.45H3.56V9h3.56v11.45zM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45c.98 0 1.78-.77 1.78-1.73V1.73C24 .77 23.2 0 22.22 0z"/></svg>LinkedIn</a></div>
+  </div>
+</footer>
+
+
+<script>window.CBK_DATA = {{ data_json }};</script>
+<script src="config.js"></script>
+<script src="assets/analytics.js"></script>
+<script src="assets/geo.js"></script>
+<script src="assets/plotly.min.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

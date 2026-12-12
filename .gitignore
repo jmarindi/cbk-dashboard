@@ -1,0 +1,9 @@
+__pycache__/
+.pytest_cache/
+*.pyc
+.venv/
+# Private data: never commit. The workbook and the Drive upload file stay on your machine.
+private/
+drive_upload/
+*.xlsx
+*.xls

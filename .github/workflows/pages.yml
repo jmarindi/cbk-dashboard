@@ -1,0 +1,33 @@
+name: Deploy dashboard to GitHub Pages
+# The site in docs/ is built on your machine (python build.py) and contains no indicator data.
+# This workflow only publishes what is committed in docs/, and refuses if a data file slipped in.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+concurrency:
+  group: pages
+  cancel-in-progress: true
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Refuse to publish data
+        run: |
+          if find docs -type f \( -name '*.csv' -o -name '*.xlsx' -o -name '*.xls' -o -name '*.json' \) | grep -q .; then
+            echo "Data files found in docs/. Refusing to deploy."; find docs -type f \( -name '*.csv' -o -name '*.xlsx' -o -name '*.xls' -o -name '*.json' \); exit 1
+          fi
+          if grep -q '"v":\[' docs/index.html; then echo "Series values found in docs/index.html. Refusing to deploy."; exit 1; fi
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+      - id: deployment
+        uses: actions/deploy-pages@v4
